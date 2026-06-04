@@ -1,0 +1,242 @@
+<div class="formation-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Formations</h1>
+      <p>Gestion des formations, formateurs et emplois du temps</p>
+    </div>
+  </div>
+
+  <mat-tab-group>
+
+    <!-- ONGLET FORMATIONS -->
+    <mat-tab label="Formations">
+      <div class="tab-content">
+        <div class="tab-header">
+          <h2>Liste des formations</h2>
+          <button mat-raised-button color="primary">
+            <mat-icon>add</mat-icon> Nouvelle formation
+          </button>
+        </div>
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher une formation</mat-label>
+              <input matInput (keyup)="applyFilter($event)" placeholder="Titre, type, niveau...">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <table mat-table [dataSource]="dataSource" matSort #formationSort="matSort" class="full-table">
+
+              <ng-container matColumnDef="titre">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Titre</th>
+                <td mat-cell *matCellDef="let row">{{ row.titre }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="typeFormation">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="type-badge">{{ row.typeFormation }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="niveau">
+                <th mat-header-cell *matHeaderCellDef>Niveau</th>
+                <td mat-cell *matCellDef="let row">{{ row.niveau }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="dateDebut">
+                <th mat-header-cell *matHeaderCellDef>Début</th>
+                <td mat-cell *matCellDef="let row">{{ row.dateDebut | date:'dd/MM/yyyy' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="dateFin">
+                <th mat-header-cell *matHeaderCellDef>Fin</th>
+                <td mat-cell *matCellDef="let row">{{ row.dateFin | date:'dd/MM/yyyy' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="nombreFemmes">
+                <th mat-header-cell *matHeaderCellDef>Femmes</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="genre-badge femme">{{ row.nombreFemmes }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="nombreHommes">
+                <th mat-header-cell *matHeaderCellDef>Hommes</th>
+                <td mat-cell *matCellDef="let row">
+                  <span class="genre-badge homme">{{ row.nombreHommes }}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let row">
+                  <button mat-icon-button color="primary" matTooltip="Voir">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button color="accent" matTooltip="Modifier">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" matTooltip="Supprimer" (click)="deleteFormation(row.id)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="displayedColumns.length">Aucune formation trouvée</td>
+              </tr>
+            </table>
+            <mat-paginator #formationPaginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- ONGLET FORMATEURS -->
+    <mat-tab label="Formateurs">
+      <div class="tab-content">
+        <div class="tab-header">
+          <h2>Liste des formateurs</h2>
+          <button mat-raised-button color="primary">
+            <mat-icon>person_add</mat-icon> Nouveau formateur
+          </button>
+        </div>
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher un formateur</mat-label>
+              <input matInput (keyup)="applyFilterFormateur($event)" placeholder="Nom, prénom, type...">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <table mat-table [dataSource]="formateurDataSource" matSort #formateurSort="matSort" class="full-table">
+
+              <ng-container matColumnDef="nom">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Nom</th>
+                <td mat-cell *matCellDef="let row">{{ row.nom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="prenom">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>Prénom</th>
+                <td mat-cell *matCellDef="let row">{{ row.prenom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="email">
+                <th mat-header-cell *matHeaderCellDef>Email</th>
+                <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="telephone">
+                <th mat-header-cell *matHeaderCellDef>Téléphone</th>
+                <td mat-cell *matCellDef="let row">{{ row.telephone || '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="typeFormateur">
+                <th mat-header-cell *matHeaderCellDef>Type</th>
+                <td mat-cell *matCellDef="let row">
+                  <span [class]="'type-formateur-badge type-' + getTypeFormateurColor(row.typeFormateur)">
+                    {{ getTypeFormateurLabel(row.typeFormateur) }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let row">
+                  <button mat-icon-button color="primary" matTooltip="Voir">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button color="accent" matTooltip="Modifier">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" matTooltip="Supprimer" (click)="deleteFormateur(row.id)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="formateurColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: formateurColumns;" class="table-row"></tr>
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="formateurColumns.length">Aucun formateur trouvé</td>
+              </tr>
+            </table>
+            <mat-paginator #formateurPaginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- ONGLET EMPLOI DU TEMPS -->
+    <mat-tab label="Emploi du temps">
+      <div class="tab-content">
+        <div class="tab-header">
+          <h2>Emploi du temps</h2>
+          <button mat-raised-button color="primary">
+            <mat-icon>add</mat-icon> Ajouter un créneau
+          </button>
+        </div>
+        <mat-card>
+          <mat-card-content>
+            <table mat-table [dataSource]="emploiDataSource" class="full-table">
+
+              <ng-container matColumnDef="jour">
+                <th mat-header-cell *matHeaderCellDef>Jour</th>
+                <td mat-cell *matCellDef="let row">{{ row.jour }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="heureDebut">
+                <th mat-header-cell *matHeaderCellDef>Début</th>
+                <td mat-cell *matCellDef="let row">{{ row.heureDebut }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="heureFin">
+                <th mat-header-cell *matHeaderCellDef>Fin</th>
+                <td mat-cell *matCellDef="let row">{{ row.heureFin }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="matiere">
+                <th mat-header-cell *matHeaderCellDef>Matière</th>
+                <td mat-cell *matCellDef="let row">{{ row.matiere }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="formateur">
+                <th mat-header-cell *matHeaderCellDef>Formateur</th>
+                <td mat-cell *matCellDef="let row">{{ row.formateur?.nom }} {{ row.formateur?.prenom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="salle">
+                <th mat-header-cell *matHeaderCellDef>Salle</th>
+                <td mat-cell *matCellDef="let row">{{ row.salle || '—' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let row">
+                  <button mat-icon-button color="accent" matTooltip="Modifier">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" matTooltip="Supprimer" (click)="deleteEmploi(row.id)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="emploiColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: emploiColumns;" class="table-row"></tr>
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="emploiColumns.length">Aucun créneau trouvé</td>
+              </tr>
+            </table>
+            <mat-paginator #emploiPaginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

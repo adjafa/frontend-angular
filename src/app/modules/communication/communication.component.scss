@@ -1,0 +1,85 @@
+.communication-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a237e;
+    margin: 0 0 4px 0;
+  }
+
+  p {
+    margin: 0;
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.tab-content {
+  padding: 24px 0;
+}
+
+.search-field {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.full-table {
+  width: 100%;
+}
+
+.no-data {
+  text-align: center;
+  padding: 32px;
+  color: #888;
+}
+
+.type-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.type-blue   { background: #e3f2fd; color: #1565c0; }
+  &.type-green  { background: #e8f5e9; color: #2e7d32; }
+  &.type-orange { background: #fff3e0; color: #e65100; }
+  &.type-purple { background: #f3e5f5; color: #6a1b9a; }
+  &.type-teal   { background: #e0f2f1; color: #00695c; }
+  &.type-gray   { background: #f5f5f5; color: #424242; }
+}
+
+tr.mat-row:hover {
+  background-color: #f5f5f5;
+  cursor: pointer;
+}
+
+th.mat-header-cell {
+  font-weight: 600;
+  color: #333;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px;
+  color: #888;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    color: #ccc;
+  }
+
+  p {
+    font-size: 16px;
+  }
+}

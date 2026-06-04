@@ -1,0 +1,59 @@
+<div class="app-container" *ngIf="authService.isLoggedIn(); else loginTemplate">
+  <mat-toolbar color="primary" class="toolbar">
+    <button mat-icon-button (click)="sidenav.toggle()">
+      <mat-icon>menu</mat-icon>
+    </button>
+    <span>Universite Cheikh Hamidou KANE</span>
+    <span class="spacer"></span>
+    <span *ngIf="authService.getCurrentUser() as user" class="user-info">
+      {{ user.prenom }} {{ user.nom }} ({{ user.role }})
+    </span>
+    <button mat-icon-button (click)="logout()">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav #sidenav mode="side" opened class="sidenav" [fixedInViewport]="true" [fixedTopGap]="64">
+      <mat-nav-list>
+        <a mat-list-item routerLink="/dashboard" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>dashboard</mat-icon>
+          <span matListItemTitle>Tableau de bord</span>
+        </a>
+        
+        <a mat-list-item routerLink="/etudiants" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>school</mat-icon>
+          <span matListItemTitle>Etudiants</span>
+        </a>
+        
+        <a mat-list-item routerLink="/formations" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>class</mat-icon>
+          <span matListItemTitle>Formations</span>
+        </a>
+        
+        <a mat-list-item routerLink="/administration" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>business</mat-icon>
+          <span matListItemTitle>Administration</span>
+        </a>
+        
+        <a mat-list-item routerLink="/communication" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>forum</mat-icon>
+          <span matListItemTitle>Communication</span>
+        </a>
+        
+        <a mat-list-item routerLink="/insertion" routerLinkActive="active-link">
+          <mat-icon matListItemIcon>work</mat-icon>
+          <span matListItemTitle>Appui Insertion</span>
+        </a>
+      </mat-nav-list>
+    </mat-sidenav>
+
+    <mat-sidenav-content class="content">
+      <router-outlet></router-outlet>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>
+
+<<ng-template #loginTemplate>
+  <router-outlet></router-outlet>
+</ng-template>

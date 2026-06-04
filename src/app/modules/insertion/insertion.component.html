@@ -1,0 +1,234 @@
+<div class="insertion-container">
+
+  <div class="page-header">
+    <div>
+      <h1>Appui à l'Insertion</h1>
+      <p>Suivi des stages, statistiques et partenaires</p>
+    </div>
+    <button mat-raised-button color="primary">
+      <mat-icon>add</mat-icon> Nouveau stage
+    </button>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="stats-grid">
+    <mat-card class="stat-card green">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-info">
+            <span class="stat-number">{{ stats.enStage }}</span>
+            <span class="stat-label">Stages en cours</span>
+          </div>
+          <mat-icon class="stat-icon">work</mat-icon>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card blue">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-info">
+            <span class="stat-number">{{ stats.emploiSalarie }}</span>
+            <span class="stat-label">Emplois salariés</span>
+          </div>
+          <mat-icon class="stat-icon">business_center</mat-icon>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card orange">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-info">
+            <span class="stat-number">{{ stats.autoEmploi }}</span>
+            <span class="stat-label">Auto-emploi</span>
+          </div>
+          <mat-icon class="stat-icon">store</mat-icon>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="stat-card purple">
+      <mat-card-content>
+        <div class="stat-content">
+          <div class="stat-info">
+            <span class="stat-number">{{ stats.partenaires }}</span>
+            <span class="stat-label">Partenaires</span>
+          </div>
+          <mat-icon class="stat-icon">handshake</mat-icon>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Onglets -->
+  <mat-tab-group>
+
+    <!-- STAGES -->
+    <mat-tab label="Stages">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher un stage</mat-label>
+              <input matInput (keyup)="applyFilterStage($event)" placeholder="Etudiant, entreprise...">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <table mat-table [dataSource]="stageDataSource" class="full-table">
+
+              <ng-container matColumnDef="etudiant">
+                <th mat-header-cell *matHeaderCellDef>Etudiant</th>
+                <td mat-cell *matCellDef="let row">{{ row.etudiant?.nom }} {{ row.etudiant?.prenom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="entreprise">
+                <th mat-header-cell *matHeaderCellDef>Entreprise</th>
+                <td mat-cell *matCellDef="let row">{{ row.entreprise }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="dateDebut">
+                <th mat-header-cell *matHeaderCellDef>Début</th>
+                <td mat-cell *matCellDef="let row">{{ row.dateDebut | date:'dd/MM/yyyy' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="dateFin">
+                <th mat-header-cell *matHeaderCellDef>Fin</th>
+                <td mat-cell *matCellDef="let row">{{ row.dateFin | date:'dd/MM/yyyy' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="statut">
+                <th mat-header-cell *matHeaderCellDef>Statut</th>
+                <td mat-cell *matCellDef="let row">
+                  <span [class]="'statut-badge statut-' + getStatutColor(row.statut)">
+                    {{ row.statut }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let row">
+                  <button mat-icon-button color="primary" title="Voir">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button color="accent" title="Modifier">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deleteStage(row.id)" title="Supprimer">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="stageColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: stageColumns;"></tr>
+
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="stageColumns.length">
+                  Aucun stage trouvé
+                </td>
+              </tr>
+
+            </table>
+
+            <mat-paginator #stagePaginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- PARTENAIRES -->
+    <mat-tab label="Partenaires">
+      <div class="tab-content">
+        <div class="tab-header">
+          <button mat-raised-button color="primary">
+            <mat-icon>add</mat-icon> Nouveau partenaire
+          </button>
+        </div>
+        <mat-card>
+          <mat-card-content>
+            <mat-form-field appearance="outline" class="search-field">
+              <mat-label>Rechercher un partenaire</mat-label>
+              <input matInput (keyup)="applyFilterPartenaire($event)" placeholder="Nom, secteur...">
+              <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+
+            <table mat-table [dataSource]="partenaireDataSource" class="full-table">
+
+              <ng-container matColumnDef="nom">
+                <th mat-header-cell *matHeaderCellDef>Nom</th>
+                <td mat-cell *matCellDef="let row">{{ row.nom }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="secteur">
+                <th mat-header-cell *matHeaderCellDef>Secteur</th>
+                <td mat-cell *matCellDef="let row">{{ row.secteur }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="contact">
+                <th mat-header-cell *matHeaderCellDef>Contact</th>
+                <td mat-cell *matCellDef="let row">{{ row.contact }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let row">
+                  <button mat-icon-button color="primary" title="Voir">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button color="accent" title="Modifier">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" (click)="deletePartenaire(row.id)" title="Supprimer">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="partenaireColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: partenaireColumns;"></tr>
+
+              <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data" [attr.colspan]="partenaireColumns.length">
+                  Aucun partenaire trouvé
+                </td>
+              </tr>
+
+            </table>
+
+            <mat-paginator #partenairePaginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons></mat-paginator>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- STATISTIQUES -->
+    <mat-tab label="Statistiques">
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            <div class="stats-detail">
+              <div class="stat-item">
+                <mat-icon color="primary">trending_up</mat-icon>
+                <div>
+                  <span class="stat-value">{{ stats.emploiSalarie }}</span>
+                  <span class="stat-desc">Sortants vers l'emploi salarié</span>
+                </div>
+              </div>
+              <div class="stat-item">
+                <mat-icon color="accent">store</mat-icon>
+                <div>
+                  <span class="stat-value">{{ stats.autoEmploi }}</span>
+                  <span class="stat-desc">Sortants vers l'auto-emploi</span>
+                </div>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+
+</div>
